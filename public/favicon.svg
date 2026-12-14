@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#17248F" />
+      <stop offset="60%" stop-color="#0A1156" />
+      <stop offset="100%" stop-color="#050830" />
+    </radialGradient>
+    <linearGradient id="sbs" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6FAFF" />
+      <stop offset="100%" stop-color="#18B4E8" />
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="61" fill="url(#bg)" stroke="#7EE0FF" stroke-width="3" />
+  <text x="64" y="47" text-anchor="middle" fill="url(#sbs)" font-family="system-ui, sans-serif" font-weight="800" font-size="22" letter-spacing="2">SBS</text>
+  <text x="64" y="76" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="800" font-size="18.5">AQUAVIRA</text>
+  <text x="64" y="96" text-anchor="middle" fill="#7EE0FF" font-family="system-ui, sans-serif" font-weight="600" font-size="8" letter-spacing="1.2">PURE WATER</text>
+</svg>
