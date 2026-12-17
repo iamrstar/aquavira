@@ -108,9 +108,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col items-center justify-between text-center">
           {/* Top Editorial Headline */}
           <div ref={copyRef} className="space-y-1.5 sm:space-y-3 pt-1 sm:pt-3 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/85 bg-white/80 backdrop-blur-md px-3.5 py-1 text-[9.5px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.26em] text-aquavira-navy shadow-sm">
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-aquavira-cyan" />
-              <span>Dhanbad, Jharkhand • India</span>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/85 bg-white/80 backdrop-blur-md px-3.5 py-1 text-[9px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-aquavira-navy shadow-sm">
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-aquavira-cyan shrink-0" />
+              <span>Jharkhand&apos;s Premium Packaged Drinking Water</span>
             </div>
 
             <h1 className="font-editorial text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-semibold tracking-tight text-aquavira-deep leading-[1.02] drop-shadow-[0_2px_18px_rgba(255,255,255,0.95)]">
