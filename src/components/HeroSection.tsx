@@ -84,31 +84,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
       {/* Sticky Full-Screen Scene Behind the Rising Website */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between pt-[4.25rem] pb-4 sm:pt-24 sm:pb-12">
         {/* Layer 1: Final Dhanbad Cityscape, Dam & Coal Mines Backdrop */}
-        <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#CBEBFF] via-[#E8F7FF] to-[#030624]">
-          {/* On portrait phones, anchor the 16:9 panorama in the lower 58% with a feathered sky blend so mines, dam & headframes aren't over-zoomed or stretched */}
-          <div
-            className="absolute inset-x-0 -bottom-3 h-[60svh] sm:inset-0 sm:h-full"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 18%, black 34%, black 100%)',
-              maskImage:
-                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 18%, black 34%, black 100%)',
-            }}
-          >
-            <img
-              ref={bgImageRef}
-              src="/images/final-backdrop-3.jpg"
-              alt="Dhanbad open-pit coal mines, spillway dam, headframes, and sunlit valley"
-              className="h-full w-full object-cover object-[50%_55%] sm:object-bottom"
-            />
-          </div>
-
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <img
+            ref={bgImageRef}
+            src="/images/final-backdrop-3.jpg"
+            alt="Dhanbad open-pit coal mines, spillway dam, headframes, and sunlit valley"
+            className="h-full w-full object-cover object-[48%_60%] sm:object-bottom"
+          />
           {/* Deeper upper aquatic-ice sky band + shimmering sunlight rays */}
-          <div className="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#CBEBFF]/95 via-[#E8F7FF]/60 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-[#CBEBFF]/95 via-[#E8F7FF]/65 to-transparent" />
           <div className="absolute -top-24 left-[12%] h-[60%] w-28 sm:w-44 bg-gradient-to-b from-white/75 via-aquavira-ice/30 to-transparent blur-xl animate-shimmer-ray" />
           <div className="absolute -top-20 right-[14%] h-[55%] w-24 sm:w-36 bg-gradient-to-b from-white/65 via-aquavira-ice/25 to-transparent blur-xl animate-shimmer-ray" />
           {/* Deeper bottom midnight-navy vignette for rich contrast */}
-          <div className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#030624]/95 via-[#0A1156]/50 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[#030624]/95 via-[#0A1156]/55 to-transparent" />
         </div>
 
         {/* Layer 2: Drifting Volumetric Smoke & Vapor Effect */}
