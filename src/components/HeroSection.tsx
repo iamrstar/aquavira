@@ -127,14 +127,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
           <div ref={bottleRef} className="relative my-auto pt-2 flex flex-col items-center justify-center">
             {/* Upper ripple ring & soft radial halo behind bottle */}
             <div className="pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-52 w-52 sm:h-72 sm:w-72 rounded-full border border-white/65 animate-ripple-expand" />
-            <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.68)_0%,rgba(190,239,255,0.34)_45%,transparent_72%)]" />
+            <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-72 w-72 sm:h-[26rem] sm:w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.72)_0%,rgba(190,239,255,0.36)_45%,transparent_72%)]" />
 
             <div className="relative animate-float-slow">
               <RealBottleStage
                 alt="AQUAVIRA bottle floating above Dhanbad"
                 showReflection={true}
-                className="w-44 sm:w-48 md:w-52 lg:w-56"
+                className="w-44 sm:w-52 md:w-56 lg:w-64"
               />
+              {/* Soft valley mist wisp blending the lower base gently into Dhanbad haze */}
+              <div className="pointer-events-none absolute -bottom-2 inset-x-[-18%] h-14 sm:h-16 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.52)_0%,rgba(220,245,255,0.22)_50%,transparent_75%)] blur-md" />
             </div>
           </div>
 
@@ -167,7 +169,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
               href="#discover"
               className="inline-flex items-center gap-2 rounded-full bg-white/20 border border-white/35 backdrop-blur-md px-4 py-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-white shadow-sm hover:bg-aquavira-navy transition"
             >
-              <span>Scroll Up to Open Website</span>
+              <span className="sm:hidden">Swipe Up to Open Website</span>
+              <span className="hidden sm:inline">Scroll to Open Website</span>
               <ArrowDown className="w-3.5 h-3.5 animate-bounce text-aquavira-ice" />
             </a>
           </div>

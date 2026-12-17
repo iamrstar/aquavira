@@ -74,14 +74,14 @@ export const AquaviraMedallion: React.FC<MedallionProps> = ({ className = 'w-10 
 };
 
 export const BrandWordmark: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
-  <div className="flex items-center gap-2 sm:gap-3 select-none">
+  <div className="flex items-center gap-2 sm:gap-2.5 select-none">
     <AquaviraMedallion className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
     <div className="leading-tight">
       <div className={`text-sm sm:text-lg font-extrabold tracking-tight ${dark ? 'text-white' : 'text-aquavira-navy'}`}>
         AQUAVIRA
       </div>
-      <div className={`text-[9px] sm:text-[11px] font-semibold tracking-[0.18em] sm:tracking-[0.22em] uppercase ${dark ? 'text-aquavira-ice' : 'text-aquavira-cyan'}`}>
-        SBS • Dhanbad
+      <div className={`text-[7.2px] sm:text-[8.5px] font-bold tracking-[0.05em] sm:tracking-[0.08em] uppercase whitespace-nowrap ${dark ? 'text-aquavira-ice' : 'text-aquavira-cyan'}`}>
+        SHREE BALAJI BEVERAGE INDUSTRIES
       </div>
     </div>
   </div>
