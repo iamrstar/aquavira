@@ -110,7 +110,7 @@ export const WaterBackdrop: React.FC = () => {
         ctx.restore();
       }
 
-      if (!reducedMotion) {
+      if (!reducedMotion && width >= 768) {
         t += 0.016;
         rafId = window.requestAnimationFrame(drawFrame);
       }

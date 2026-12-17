@@ -9,14 +9,15 @@ interface PourDrop {
 }
 
 /**
- * Scroll-driven translucent crystal-water pour ribbon that flows cleanly down
- * the viewport while scrolling through the top hero & mineral emergence sections.
+ * Scroll-driven translucent crystal-water pour ribbon (desktop `>= 768px`).
+ * Only renders while actively scrolling and auto-pauses when idle to save battery & GPU.
  */
 export const ScrollPourCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth < 768) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -36,11 +37,11 @@ export const ScrollPourCanvas: React.FC = () => {
     };
     resize();
 
-    const drops: PourDrop[] = Array.from({ length: 18 }, () => ({
-      offsetX: (Math.random() - 0.5) * 32,
+    const drops: PourDrop[] = Array.from({ length: 16 }, () => ({
+      offsetX: (Math.random() - 0.5) * 30,
       yRatio: Math.random(),
       speed: 0.008 + Math.random() * 0.012,
-      radius: 2 + Math.random() * 4.5,
+      radius: 2 + Math.random() * 4,
       alpha: 0.35 + Math.random() * 0.45,
     }));
 
@@ -48,36 +49,28 @@ export const ScrollPourCanvas: React.FC = () => {
     let currentProgress = 0;
     let t = 0;
     let rafId = 0;
-
-    const updateScroll = () => {
-      const y = window.scrollY;
-      // Active primarily while scrolling between the Dhanbad stage (0) and Collection (~2.2 viewports)
-      const maxRange = Math.max(1, height * 2.2);
-      targetProgress = Math.min(1, Math.max(0, y / maxRange));
-    };
-    updateScroll();
+    let isRunning = false;
+    let lastScrollTime = 0;
 
     const render = () => {
-      currentProgress += (targetProgress - currentProgress) * 0.1;
+      currentProgress += (targetProgress - currentProgress) * 0.12;
       ctx.clearRect(0, 0, width, height);
 
-      // Stream visibility bell curve: fades in on scroll, fades out gently lower down
       const visibility =
         currentProgress < 0.04
           ? currentProgress / 0.04
           : currentProgress > 0.78
-            ? Math.max(0, 1 - (currentProgress - 0.78) / 0.22)
-            : 1;
+          ? Math.max(0, 1 - (currentProgress - 0.78) / 0.22)
+          : 1;
 
       if (visibility > 0.02) {
-        const streamX = width < 768 ? width * 0.5 : width * 0.26;
+        const streamX = width * 0.26;
         const streamTop = height * 0.08;
         const streamLength = height * (0.28 + currentProgress * 0.58);
         const streamBottom = Math.min(height * 0.92, streamTop + streamLength);
 
-        // Soft undulating crystal-water pour ribbon
         ctx.save();
-        ctx.globalAlpha = visibility * 0.52;
+        ctx.globalAlpha = visibility * 0.5;
 
         const ribbonGrad = ctx.createLinearGradient(streamX, streamTop, streamX, streamBottom);
         ribbonGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
@@ -86,7 +79,7 @@ export const ScrollPourCanvas: React.FC = () => {
         ribbonGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
         ctx.beginPath();
-        const halfWidth = width < 768 ? 10 : 14;
+        const halfWidth = 14;
         for (let y = streamTop; y <= streamBottom; y += 16) {
           const sway = Math.sin(y * 0.022 - t * 3.2) * 9;
           const taper = Math.sin(((y - streamTop) / Math.max(1, streamBottom - streamTop)) * Math.PI);
@@ -104,7 +97,6 @@ export const ScrollPourCanvas: React.FC = () => {
         ctx.fillStyle = ribbonGrad;
         ctx.fill();
 
-        // Trailing droplets falling inside the pour stream
         for (const d of drops) {
           d.yRatio += d.speed;
           if (d.yRatio > 1) d.yRatio = 0;
@@ -116,19 +108,33 @@ export const ScrollPourCanvas: React.FC = () => {
           ctx.arc(px, py, d.radius, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(255, 255, 255, ${d.alpha * visibility})`;
           ctx.fill();
-          ctx.strokeStyle = `rgba(24, 180, 232, ${d.alpha * 0.65 * visibility})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
         }
 
         ctx.restore();
       }
 
-      t += 0.016;
-      rafId = window.requestAnimationFrame(render);
+      const recentlyScrolled = performance.now() - lastScrollTime < 650;
+      const settled = Math.abs(targetProgress - currentProgress) < 0.002;
+      if ((visibility > 0.02 || !settled) && (recentlyScrolled || !settled)) {
+        t += 0.016;
+        rafId = window.requestAnimationFrame(render);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+        isRunning = false;
+      }
     };
 
-    rafId = window.requestAnimationFrame(render);
+    const updateScroll = () => {
+      const y = window.scrollY;
+      const maxRange = Math.max(1, height * 2.2);
+      targetProgress = Math.min(1, Math.max(0, y / maxRange));
+      lastScrollTime = performance.now();
+      if (!isRunning && targetProgress > 0.01) {
+        isRunning = true;
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     window.addEventListener('scroll', updateScroll, { passive: true });
     window.addEventListener('resize', resize);
 
@@ -143,8 +149,7 @@ export const ScrollPourCanvas: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[5] hidden md:block h-full w-full"
     />
   );
 };
-

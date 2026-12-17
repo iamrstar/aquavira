@@ -14,7 +14,7 @@ export const WaterExperienceSection: React.FC = () => {
     if (!container) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    if (reducedMotion || window.innerWidth < 768) return;
 
     let renderer: THREE.WebGLRenderer | null = null;
     try {
@@ -23,7 +23,7 @@ export const WaterExperienceSection: React.FC = () => {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 520;
     renderer.setPixelRatio(dpr);
@@ -87,9 +87,11 @@ export const WaterExperienceSection: React.FC = () => {
     scene.add(plane);
 
     let rafId = 0;
+    let isVisible = false;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isVisible) return;
       rafId = window.requestAnimationFrame(animate);
       uniforms.uTime.value = clock.getElapsedTime();
       uniforms.uPointer.value.lerp(
@@ -98,7 +100,21 @@ export const WaterExperienceSection: React.FC = () => {
       );
       renderer?.render(scene, camera);
     };
-    animate();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        if (visible && !isVisible) {
+          isVisible = true;
+          animate();
+        } else if (!visible) {
+          isVisible = false;
+          window.cancelAnimationFrame(rafId);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
 
     const handleResize = () => {
       if (!renderer || !container) return;
@@ -110,6 +126,7 @@ export const WaterExperienceSection: React.FC = () => {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
       window.cancelAnimationFrame(rafId);
       plane.geometry.dispose();
@@ -133,7 +150,7 @@ export const WaterExperienceSection: React.FC = () => {
     <section
       id="water-experience"
       onPointerMove={handlePointerMove}
-      className="relative py-16 sm:py-24 md:py-32 overflow-hidden bg-white/30 backdrop-blur-[2px] border-y border-aquavira-cyan/15 text-aquavira-deep"
+      className="relative py-16 sm:py-24 md:py-32 overflow-hidden bg-gradient-to-b from-[#EDF9FF] via-[#DCF3FE] to-[#EFFAFF] md:bg-none md:bg-white/30 md:backdrop-blur-[2px] border-y border-aquavira-cyan/15 text-aquavira-deep"
     >
       {/* Interactive Three.js WebGL Crystal Water Surface */}
       <div ref={containerRef} className="pointer-events-none absolute inset-0 z-0" />

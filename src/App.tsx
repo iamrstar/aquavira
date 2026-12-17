@@ -127,7 +127,7 @@ export function App() {
           <>
             <HeroSection onReplayIntro={handleReplayIntro} />
             {/* Rising Translucent Crystal-Water Website Curtain Over Dhanbad Hero */}
-            <div className="relative z-20 -mt-12 sm:-mt-16 rounded-t-[2.2rem] sm:rounded-t-[3rem] bg-[#F2FBFF]/72 backdrop-blur-2xl border-t border-white/95 shadow-[0_-24px_80px_rgba(10,17,86,0.18)] overflow-x-clip">
+            <div className="relative z-20 -mt-12 sm:-mt-16 rounded-t-[2.2rem] sm:rounded-t-[3rem] bg-[#F2FBFF]/95 md:bg-[#F2FBFF]/75 md:backdrop-blur-xl border-t border-white/95 shadow-[0_-24px_80px_rgba(10,17,86,0.18)] overflow-x-clip">
               <MineralHeroSection onOpenVerification={openVerificationPage} />
               <RangeSection soundEnabled={soundEnabled} />
               <StorySection onReadMore={openVerificationPage} />

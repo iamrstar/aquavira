@@ -24,9 +24,27 @@ interface UpperSparkle {
   alpha: number;
 }
 
+function createSmokeSprite(rgb: string): HTMLCanvasElement {
+  const size = 128;
+  const offscreen = document.createElement('canvas');
+  offscreen.width = size;
+  offscreen.height = size;
+  const octx = offscreen.getContext('2d');
+  if (octx) {
+    const half = size / 2;
+    const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(0.45, `rgba(${rgb}, 0.55)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+  }
+  return offscreen;
+}
+
 /**
- * Soft drifting volumetric mist & cool water-vapor smoke canvas
- * plus upper-sky rising aquatic mist droplets around the floating AQUAVIRA bottle.
+ * High-FPS volumetric mist & cool water-vapor smoke canvas using pre-rendered
+ * offscreen sprites and automatic IntersectionObserver pause when offscreen.
  */
 export const SmokeMistCanvas: React.FC<SmokeMistCanvasProps> = ({ className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -40,45 +58,56 @@ export const SmokeMistCanvas: React.FC<SmokeMistCanvasProps> = ({ className = ''
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = canvas.clientWidth || window.innerWidth;
     let height = canvas.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let isMobile = width < 768;
+    let dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
 
     const resize = () => {
       width = canvas.clientWidth || window.innerWidth;
       height = canvas.clientHeight || window.innerHeight;
+      isMobile = width < 768;
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const puffCount = width < 768 ? 22 : 34;
+    const sprites = {
+      white: createSmokeSprite('255, 255, 255'),
+      ice: createSmokeSprite('185, 238, 255'),
+      warm: createSmokeSprite('255, 248, 232'),
+    };
+
+    const puffCount = isMobile ? 12 : 28;
     const tints: Array<'white' | 'ice' | 'warm'> = ['white', 'ice', 'white', 'warm'];
 
     const puffs: SmokePuff[] = Array.from({ length: puffCount }, (_, idx) => ({
       x: Math.random() * width,
       y: height * (0.04 + Math.random() * 0.94),
-      vx: (Math.random() - 0.35) * 0.38,
-      vy: -(0.18 + Math.random() * 0.34),
-      radius: (width < 768 ? 115 : 175) + Math.random() * 195,
-      baseAlpha: 0.16 + Math.random() * 0.22,
+      vx: (Math.random() - 0.35) * 0.36,
+      vy: -(0.18 + Math.random() * 0.32),
+      radius: (isMobile ? 105 : 175) + Math.random() * 170,
+      baseAlpha: 0.15 + Math.random() * 0.2,
       phase: Math.random() * Math.PI * 2,
       tint: tints[idx % tints.length],
     }));
 
-    const sparkleCount = width < 768 ? 24 : 38;
+    const sparkleCount = isMobile ? 12 : 34;
     const sparkles: UpperSparkle[] = Array.from({ length: sparkleCount }, () => ({
       x: Math.random() * width,
       y: height * (0.06 + Math.random() * 0.65),
-      r: 1.5 + Math.random() * 3.5,
-      vy: -(0.28 + Math.random() * 0.45),
+      r: 1.5 + Math.random() * 3,
+      vy: -(0.28 + Math.random() * 0.42),
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.3 + Math.random() * 0.48,
+      alpha: 0.3 + Math.random() * 0.45,
     }));
 
     let rafId = 0;
     let t = 0;
+    let isVisible = true;
 
     const draw = () => {
+      if (!isVisible) return;
       ctx.clearRect(0, 0, width, height);
 
       for (const p of puffs) {
@@ -93,25 +122,17 @@ export const SmokeMistCanvas: React.FC<SmokeMistCanvasProps> = ({ className = ''
           if (p.x < -p.radius) p.x = width + p.radius;
         }
 
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
-        const rgb =
-          p.tint === 'ice'
-            ? '185, 238, 255'
-            : p.tint === 'warm'
-            ? '255, 248, 232'
-            : '255, 255, 255';
-
-        grad.addColorStop(0, `rgba(${rgb}, ${p.baseAlpha})`);
-        grad.addColorStop(0.45, `rgba(${rgb}, ${p.baseAlpha * 0.55})`);
-        grad.addColorStop(1, `rgba(${rgb}, 0)`);
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = p.baseAlpha;
+        ctx.drawImage(
+          sprites[p.tint],
+          p.x - p.radius,
+          p.y - p.radius,
+          p.radius * 2,
+          p.radius * 2
+        );
       }
+      ctx.globalAlpha = 1;
 
-      // Delicate upper-sky shimmering mist droplets
       for (const s of sparkles) {
         if (!reducedMotion) {
           s.y += s.vy;
@@ -123,15 +144,10 @@ export const SmokeMistCanvas: React.FC<SmokeMistCanvasProps> = ({ className = ''
         }
 
         const twinkle = 0.65 + 0.35 * Math.sin(t * 1.8 + s.phase);
-        ctx.save();
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * twinkle * 0.7})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(24, 180, 232, ${s.alpha * twinkle * 0.65})`;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        ctx.restore();
       }
 
       if (!reducedMotion) {
@@ -140,10 +156,26 @@ export const SmokeMistCanvas: React.FC<SmokeMistCanvasProps> = ({ className = ''
       }
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const nowVisible = entries.some((e) => e.isIntersecting);
+        if (nowVisible && !isVisible) {
+          isVisible = true;
+          rafId = window.requestAnimationFrame(draw);
+        } else if (!nowVisible) {
+          isVisible = false;
+          if (rafId) window.cancelAnimationFrame(rafId);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
     draw();
     window.addEventListener('resize', resize);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
