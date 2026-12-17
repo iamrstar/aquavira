@@ -39,8 +39,8 @@ interface SplashRipple {
 /**
  * Global non-blocking (`pointer-events-none`) water interaction layer:
  * - Desktop (`pointer: fine`): hover trails buoyant water bubbles; click bursts droplets + ripples.
- * - Mobile/touch (`pointer: coarse` or `< 768px`): ultra-lightweight `dpr=1` single-ripple + 8-droplet
- *   tap feedback with zero transform overhead so scrolling & tapping stay 60fps smooth.
+ * - Mobile / iPhone (`pointer: coarse` or `< 768px`): zero splash on scroll/drag; ONLY shows
+ *   a small, clean single water-ripple effect when tapping an actual button or link (`click`).
  */
 export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = ({
   soundEnabled = false,
@@ -99,8 +99,8 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
       // 1. Expanding Water Ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i];
-        r.radius += (r.maxRadius - r.radius) * 0.18 + 1.2;
-        r.alpha *= 0.89;
+        r.radius += (r.maxRadius - r.radius) * 0.2 + 1.0;
+        r.alpha *= 0.87;
 
         if (r.alpha < 0.03 || r.radius >= r.maxRadius) {
           ripples.splice(i, 1);
@@ -139,7 +139,7 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
         ctx.stroke();
       }
 
-      // 3. Lightweight Water Splash Droplets (no save/restore/rotate transforms)
+      // 3. Water Splash Droplets (desktop clicks)
       for (let i = droplets.length - 1; i >= 0; i--) {
         const d = droplets[i];
         d.x += d.vx;
@@ -170,7 +170,6 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      // Never run hover bubble trails on touch/mobile screens
       if (isMobileMode || e.pointerType !== 'mouse') return;
 
       const now = performance.now();
@@ -197,44 +196,30 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
       startLoop();
     };
 
+    // Desktop click splash anywhere
     const handlePointerDown = (e: PointerEvent) => {
+      if (isMobileMode || e.pointerType !== 'mouse') return;
+
       const cx = e.clientX;
       const cy = e.clientY;
       playWaterDropSound(soundEnabledRef.current);
 
-      // Single crisp ripple on mobile; two staggered ripples on desktop
       if (ripples.length > 4) ripples.shift();
-      ripples.push({
-        x: cx,
-        y: cy,
-        radius: 4,
-        maxRadius: isMobileMode ? 48 : 66,
-        alpha: 0.72,
-        lineWidth: 2,
-      });
-      if (!isMobileMode) {
-        ripples.push({
-          x: cx,
-          y: cy,
-          radius: 1,
-          maxRadius: 42,
-          alpha: 0.55,
-          lineWidth: 1.4,
-        });
-      }
+      ripples.push(
+        { x: cx, y: cy, radius: 4, maxRadius: 66, alpha: 0.72, lineWidth: 2 },
+        { x: cx, y: cy, radius: 1, maxRadius: 42, alpha: 0.55, lineWidth: 1.4 }
+      );
 
-      // 8 fast droplets on mobile, 18 on desktop
-      const dropletCount = isMobileMode ? 8 : 18;
-      for (let i = 0; i < dropletCount; i++) {
+      for (let i = 0; i < 18; i++) {
         if (droplets.length > 72) droplets.shift();
-        const angle = (Math.PI * 2 * i) / dropletCount + (Math.random() - 0.5) * 0.35;
-        const speed = (isMobileMode ? 1.8 : 2.2) + Math.random() * (isMobileMode ? 3.2 : 4.8);
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.35;
+        const speed = 2.2 + Math.random() * 4.8;
         droplets.push({
           x: cx + Math.cos(angle) * 3,
           y: cy + Math.sin(angle) * 3,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 1.4,
-          radius: 1.8 + Math.random() * (isMobileMode ? 2.2 : 3.2),
+          radius: 1.8 + Math.random() * 3.2,
           alpha: 0.85,
           gravity: 0.24,
         });
@@ -243,14 +228,46 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
       startLoop();
     };
 
+    // Mobile / iPhone: ONLY trigger a small clean ripple when genuinely tapping a button/link
+    const handleClick = (e: MouseEvent) => {
+      if (!isMobileMode) return;
+      const target = e.target as HTMLElement | null;
+      const control = target?.closest('a, button, [role="button"]') as HTMLElement | null;
+      if (!control) return;
+
+      let cx = e.clientX;
+      let cy = e.clientY;
+      if (!cx && !cy) {
+        const rect = control.getBoundingClientRect();
+        cx = rect.left + rect.width / 2;
+        cy = rect.top + rect.height / 2;
+      }
+
+      playWaterDropSound(soundEnabledRef.current);
+
+      if (ripples.length > 3) ripples.shift();
+      ripples.push({
+        x: cx,
+        y: cy,
+        radius: 5,
+        maxRadius: 34,
+        alpha: 0.72,
+        lineWidth: 1.8,
+      });
+
+      startLoop();
+    };
+
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('click', handleClick, { passive: true });
 
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('click', handleClick);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
