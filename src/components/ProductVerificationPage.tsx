@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import QRCode from 'qrcode';
 import {
+  AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   Building2,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   Droplets,
   FlaskConical,
@@ -16,42 +19,142 @@ import {
   PackageCheck,
   Phone,
   QrCode,
+  RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { BRAND, BOTTLE_SKUS, buildWhatsAppEnquiryUrl } from '../data/brand';
+import { BRAND, BOTTLE_SKUS, BottleSKU, buildWhatsAppEnquiryUrl } from '../data/brand';
 import { RealBottleStage } from './RealBottleStage';
 
 interface ProductVerificationPageProps {
   onBackHome: () => void;
 }
 
-export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = ({ onBackHome }) => {
-  const [selectedVolume, setSelectedVolume] = useState<'200ml' | '500ml' | '1l'>('1l');
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+const QR_QUIET_ZONE_MODULES = 4;
 
-  const verificationUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/verification`
-      : 'https://aquavira.in/verification';
+function buildQrSvgModel(value: string): {
+  totalModules: number;
+  pathData: string;
+} | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const qr = QRCode.create(trimmed, { errorCorrectionLevel: 'M' });
+  const size = qr.modules.size;
+  const data = qr.modules.data;
+  const margin = QR_QUIET_ZONE_MODULES;
+  const segments: string[] = [];
+
+  for (let row = 0; row < size; row++) {
+    let runStart = -1;
+    for (let col = 0; col < size; col++) {
+      const isDark = Boolean(data[row * size + col]);
+      if (isDark && runStart === -1) {
+        runStart = col;
+      } else if (!isDark && runStart !== -1) {
+        const width = col - runStart;
+        segments.push(`M${runStart + margin} ${row + margin}h${width}v1h-${width}Z`);
+        runStart = -1;
+      }
+    }
+    if (runStart !== -1) {
+      const width = size - runStart;
+      segments.push(`M${runStart + margin} ${row + margin}h${width}v1h-${width}Z`);
+    }
+  }
+
+  return {
+    totalModules: size + margin * 2,
+    pathData: segments.join(''),
+  };
+}
+
+export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = ({ onBackHome }) => {
+  const [selectedVolume, setSelectedVolume] = useState<BottleSKU['id']>(BOTTLE_SKUS[2].id);
+  const [qrPngUrl, setQrPngUrl] = useState<string>('');
+  const [qrError, setQrError] = useState<string>('');
+  const [copiedUrl, setCopiedUrl] = useState(false);
+
+  const defaultVerificationUrl = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return 'https://aquavira.in/#verification';
+    }
+    return `${window.location.origin}/#verification`;
+  }, []);
+
+  const [customQrUrl, setCustomQrUrl] = useState<string>(defaultVerificationUrl);
+
+  const isLocalHostUrl = useMemo(() => {
+    const trimmed = customQrUrl.trim();
+    if (!trimmed) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return (
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname === '0.0.0.0' ||
+        parsed.hostname.endsWith('.local')
+      );
+    } catch {
+      return /localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(trimmed);
+    }
+  }, [customQrUrl]);
+
+  const effectiveQrTarget = customQrUrl.trim();
+
+  const qrSvgModel = useMemo(() => {
+    if (!effectiveQrTarget) return null;
+    try {
+      return buildQrSvgModel(effectiveQrTarget);
+    } catch {
+      return null;
+    }
+  }, [effectiveQrTarget]);
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(verificationUrl, {
-      width: 320,
-      margin: 2,
+    if (!effectiveQrTarget) {
+      setQrPngUrl('');
+      setQrError('Enter a valid URL above to generate the verification QR code.');
+      return;
+    }
+
+    setQrError('');
+    QRCode.toDataURL(effectiveQrTarget, {
+      scale: 20,
+      margin: QR_QUIET_ZONE_MODULES,
+      errorCorrectionLevel: 'M',
       color: {
-        dark: '#0A1156',
+        dark: '#000000',
         light: '#FFFFFF',
       },
     })
       .then((url) => {
-        if (active) setQrDataUrl(url);
+        if (active) {
+          setQrPngUrl(url);
+          setQrError('');
+        }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (active) {
+          setQrPngUrl('');
+          setQrError(err instanceof Error ? err.message : 'Unable to generate QR image.');
+        }
+      });
+
     return () => {
       active = false;
     };
-  }, [verificationUrl]);
+  }, [effectiveQrTarget]);
+
+  const handleCopyQrUrl = async () => {
+    if (!effectiveQrTarget) return;
+    try {
+      await navigator.clipboard.writeText(effectiveQrTarget);
+      setCopiedUrl(true);
+      window.setTimeout(() => setCopiedUrl(false), 2000);
+    } catch {
+      setCopiedUrl(false);
+    }
+  };
 
   const activeSku = BOTTLE_SKUS.find((s) => s.id === selectedVolume) ?? BOTTLE_SKUS[2];
 
@@ -112,11 +215,10 @@ export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = (
                     key={sku.id}
                     type="button"
                     onClick={() => setSelectedVolume(sku.id)}
-                    className={`rounded-full px-3.5 py-1 text-xs font-bold transition border ${
-                      selectedVolume === sku.id
+                    className={`rounded-full px-3.5 py-1 text-xs font-bold transition border ${selectedVolume === sku.id
                         ? 'bg-aquavira-navy text-white border-aquavira-navy'
                         : 'bg-white/80 text-aquavira-navy border-slate-200 hover:border-aquavira-cyan'
-                    }`}
+                      }`}
                   >
                     {sku.volume}
                   </button>
@@ -152,8 +254,9 @@ export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = (
                   style={{ transform: `scale(${activeSku.heightScale})`, transformOrigin: 'bottom center' }}
                 >
                   <RealBottleStage
+                    variant={activeSku.id}
                     alt={`Verified AQUAVIRA ${activeSku.volume} Packaged Drinking Water Bottle`}
-                    className="w-36 sm:w-40"
+                    className="w-20 sm:w-24"
                   />
                 </div>
                 <span className="mt-2 text-xs font-extrabold uppercase tracking-widest text-aquavira-navy">
@@ -306,35 +409,108 @@ export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = (
           transition={{ duration: 0.5, delay: 0.2 }}
           className="rounded-3xl border border-white/85 bg-white/65 backdrop-blur-xl p-7 sm:p-8 lg:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
         >
-          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-center gap-5 text-center">
-            <div className="rounded-2xl bg-white p-4 shadow-md border border-aquavira-cyan/20">
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt="AQUAVIRA Product Verification QR Code"
-                  className="w-40 h-40 object-contain"
-                />
+          <div className="lg:col-span-5 flex flex-col items-center gap-4 text-center">
+            <div className="rounded-2xl bg-white p-3 sm:p-4 shadow-md border border-slate-200">
+              {qrSvgModel ? (
+                <svg
+                  role="img"
+                  aria-label={`AQUAVIRA Product Verification QR Code for ${effectiveQrTarget}`}
+                  viewBox={`0 0 ${qrSvgModel.totalModules} ${qrSvgModel.totalModules}`}
+                  shapeRendering="crispEdges"
+                  className="w-48 h-48 sm:w-52 sm:h-52 block"
+                >
+                  <rect
+                    width={qrSvgModel.totalModules}
+                    height={qrSvgModel.totalModules}
+                    fill="#FFFFFF"
+                  />
+                  <path d={qrSvgModel.pathData} fill="#000000" />
+                </svg>
               ) : (
-                <div className="w-40 h-40 flex items-center justify-center text-aquavira-navy">
-                  <QrCode className="w-12 h-12 animate-pulse" />
+                <div className="w-48 h-48 sm:w-52 sm:h-52 flex flex-col items-center justify-center gap-2 text-slate-400 px-4">
+                  <QrCode className="w-10 h-10" />
+                  <span className="text-xs font-medium">
+                    {qrError || 'Enter a valid URL below'}
+                  </span>
                 </div>
               )}
             </div>
-            <div className="space-y-2.5">
-              <h3 className="font-editorial text-2xl font-semibold text-aquavira-deep">
-                Label Verification QR Code
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-xs mx-auto">
-                Scan or download this high-contrast QR code to link bottles directly to this verification page.
-              </p>
-              {qrDataUrl && (
+
+            <div className="space-y-3 w-full max-w-sm">
+              <div>
+                <h3 className="font-editorial text-2xl font-semibold text-aquavira-deep">
+                  Label Verification QR Code
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                  Pure black vector QR with 4-module quiet zone for instant camera scanning and bottle printing.
+                </p>
+              </div>
+
+              {/* Encoded URL Editor & Copy / Reset */}
+              <div className="text-left space-y-1.5 rounded-2xl bg-white/85 border border-slate-200/90 p-3">
+                <label
+                  htmlFor="qr-target-url"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                >
+                  Encoded Verification Link
+                </label>
+                <input
+                  id="qr-target-url"
+                  type="url"
+                  value={customQrUrl}
+                  onChange={(e) => setCustomQrUrl(e.target.value)}
+                  placeholder="https://yourdomain.com/#verification"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-base md:text-xs font-mono text-aquavira-navy focus:outline-none focus:border-aquavira-cyan"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopyQrUrl}
+                    disabled={!effectiveQrTarget}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-aquavira-navy hover:text-aquavira-cyan disabled:opacity-40 transition"
+                  >
+                    {copiedUrl ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy Link
+                      </>
+                    )}
+                  </button>
+                  {customQrUrl !== defaultVerificationUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setCustomQrUrl(defaultVerificationUrl)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-aquavira-navy transition"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      Reset to Current Site
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {isLocalHostUrl && (
+                <div className="flex items-start gap-2 rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-left text-xs text-amber-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    You are previewing on <code className="font-mono font-bold">localhost</code>. A phone camera cannot open <code className="font-mono">localhost</code> on your computer—replace the link above with your live domain or Mac Wi-Fi IP to test from a phone.
+                  </span>
+                </div>
+              )}
+
+              {qrPngUrl && (
                 <a
-                  href={qrDataUrl}
+                  href={qrPngUrl}
                   download="aquavira-verification-qr.png"
                   className="inline-flex items-center gap-2 rounded-full bg-aquavira-navy px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-aquavira-royal transition"
                 >
                   <Download className="w-3.5 h-3.5 text-aquavira-ice" />
-                  Download QR PNG
+                  Download Print QR (PNG)
                 </a>
               )}
             </div>
@@ -379,8 +555,8 @@ export const ProductVerificationPage: React.FC<ProductVerificationPageProps> = (
           </p>
 
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-            Starting from Govondpur Block in Dhanbad, Jharkhand, our mission combines disciplined
-            packaging design across 200 ml, 500 ml, and 1 L formats with clear product accountability—so
+            Starting from Govindpur Block in Dhanbad, Jharkhand, our mission combines disciplined
+            packaging design across 250 ml, 500 ml, and 1000 ml formats with clear product accountability—so
             every bottle you open carries verifiable manufacturer details and direct customer care access.
           </p>
 

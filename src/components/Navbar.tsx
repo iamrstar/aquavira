@@ -45,12 +45,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileOpen(false);
   };
 
+  const isTransparentHeroTop = !scrolled && activePage === 'home';
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/75 backdrop-blur-xl shadow-[0_8px_32px_rgba(24,180,232,0.10)] border-b border-white/80'
-          : 'bg-white/45 backdrop-blur-md border-b border-white/50'
+        isTransparentHeroTop
+          ? 'bg-gradient-to-b from-white/55 via-white/20 to-transparent backdrop-blur-[2px] border-b border-transparent'
+          : 'bg-white/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(24,180,232,0.10)] border-b border-white/80'
       }`}
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-4 whitespace-nowrap">

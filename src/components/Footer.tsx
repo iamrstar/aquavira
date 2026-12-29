@@ -51,9 +51,9 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro, onOpenVerificatio
               Products
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-300">
-              <li><a href="#collection" className="hover:text-white transition">AQUAVIRA 200 ml</a></li>
+              <li><a href="#collection" className="hover:text-white transition">AQUAVIRA 250 ml</a></li>
               <li><a href="#collection" className="hover:text-white transition">AQUAVIRA 500 ml</a></li>
-              <li><a href="#collection" className="hover:text-white transition">AQUAVIRA 1 L</a></li>
+              <li><a href="#collection" className="hover:text-white transition">AQUAVIRA 1000 ml</a></li>
               <li>
                 <button
                   type="button"
@@ -151,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro, onOpenVerificatio
             <p className="text-sm text-slate-600 leading-relaxed">
               {legalModal === 'privacy'
                 ? 'Enquiry details submitted on this website are used solely to respond to your distribution, retail, or bulk order request for AQUAVIRA in Dhanbad, Jharkhand.'
-                : 'Product formats (200 ml, 500 ml, 1 L), availability, and commercial distribution terms in Dhanbad and Jharkhand are subject to confirmation by AQUAVIRA.'}
+                : 'Product formats (250 ml, 500 ml, 1000 ml), availability, and commercial distribution terms in Dhanbad and Jharkhand are subject to confirmation by AQUAVIRA.'}
             </p>
           </div>
         </div>

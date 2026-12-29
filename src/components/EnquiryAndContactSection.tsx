@@ -20,7 +20,7 @@ export const EnquiryAndContactSection: React.FC = () => {
 
   // Event & Bulk Hydration Estimator state
   const [guestCount, setGuestCount] = useState(250);
-  const [estVolume, setEstVolume] = useState<'200 ml' | '500 ml' | '1 L'>('200 ml');
+  const [estVolume, setEstVolume] = useState<'250 ml' | '500 ml' | '1000 ml'>('250 ml');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -31,7 +31,7 @@ export const EnquiryAndContactSection: React.FC = () => {
     message: '',
   });
 
-  const multiplier = estVolume === '200 ml' ? 2 : estVolume === '500 ml' ? 1.5 : 1;
+  const multiplier = estVolume === '250 ml' ? 2 : estVolume === '500 ml' ? 1.5 : 1;
   const estimatedBottles = Math.ceil(guestCount * multiplier);
 
   const handleApplyEstimate = () => {
@@ -130,11 +130,10 @@ export const EnquiryAndContactSection: React.FC = () => {
                 key={label}
                 type="button"
                 onClick={() => handleQuickSelectType(label)}
-                className={`rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-bold transition border text-center ${
-                  active
+                className={`rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-bold transition border text-center ${active
                     ? 'bg-aquavira-navy text-white border-aquavira-navy shadow-lg shadow-aquavira-navy/20'
                     : 'bg-white text-aquavira-navy border-slate-200 hover:border-aquavira-cyan'
-                }`}
+                  }`}
               >
                 {label === 'General Contact' ? 'Contact Us' : label}
               </button>
@@ -162,16 +161,15 @@ export const EnquiryAndContactSection: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm font-bold text-aquavira-navy">
                 <span>Guests / Attendees: {guestCount}</span>
                 <div className="grid grid-cols-3 sm:flex gap-1.5">
-                  {(['200 ml', '500 ml', '1 L'] as const).map((vol) => (
+                  {(['250 ml', '500 ml', '1000 ml'] as const).map((vol) => (
                     <button
                       key={vol}
                       type="button"
                       onClick={() => setEstVolume(vol)}
-                      className={`rounded-full px-3 py-1 text-xs font-bold border transition ${
-                        estVolume === vol
+                      className={`rounded-full px-3 py-1 text-xs font-bold border transition ${estVolume === vol
                           ? 'bg-aquavira-navy text-white border-aquavira-navy'
                           : 'bg-white text-aquavira-navy border-slate-200'
-                      }`}
+                        }`}
                     >
                       {vol}
                     </button>
@@ -454,7 +452,7 @@ export const EnquiryAndContactSection: React.FC = () => {
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Share your location, preferred bottle sizes (200 ml / 500 ml / 1 L), or partnership details..."
+                    placeholder="Share your location, preferred bottle sizes (250 ml / 500 ml / 1000 ml), or partnership details..."
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 md:py-2.5 text-base md:text-sm focus:border-aquavira-cyan focus:outline-none"
                   />
                 </div>

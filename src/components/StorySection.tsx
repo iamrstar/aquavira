@@ -100,9 +100,9 @@ export const StorySection: React.FC<StorySectionProps> = ({ onReadMore }) => {
 
             <p className="text-base text-slate-600 leading-relaxed">
               From its distinctive deep-navy medallion to clean, contoured bottles in{' '}
-              <strong className="text-aquavira-navy">200 ml</strong>,{' '}
+              <strong className="text-aquavira-navy">250 ml</strong>,{' '}
               <strong className="text-aquavira-navy">500 ml</strong>, and{' '}
-              <strong className="text-aquavira-navy">1 L</strong>, every detail of AQUAVIRA is shaped
+              <strong className="text-aquavira-navy">1000 ml</strong>, every detail of AQUAVIRA is shaped
               to inspire confidence—whether placed on a dining table, carried on the move, or served at
               milestone gatherings.
             </p>

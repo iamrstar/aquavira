@@ -134,7 +134,7 @@ export const InteractiveWaterPointer: React.FC<InteractiveWaterPointerProps> = (
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(220, 248, 255, ${currentAlpha * 0.35})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(24, 180, 232, ${currentAlpha * 0.8})`;
+        ctx.strokeStyle = `rgba(77, 204, 247, ${currentAlpha * 0.8})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }

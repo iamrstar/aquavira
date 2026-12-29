@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { BottleSKU } from '../data/brand';
 
 interface RealBottleStageProps {
   className?: string;
@@ -7,55 +8,80 @@ interface RealBottleStageProps {
   isCapOpen?: boolean;
   showReflection?: boolean;
   alt?: string;
+  variant?: BottleSKU['id'];
 }
 
+const BOTTLE_MEDIA: Record<
+  BottleSKU['id'],
+  { src: string; aspectClass: string; capSeamPct: number }
+> = {
+  '250ml': {
+    src: '/images/aquavira-bottle-250ml.png',
+    aspectClass: 'aspect-[814/1932]',
+    capSeamPct: 7.65,
+  },
+  '500ml': {
+    src: '/images/aquavira-bottle-real.png?v=2',
+    aspectClass: 'aspect-[668/2000]',
+    capSeamPct: 5.75,
+  },
+  '1000ml': {
+    src: '/images/aquavira-bottle-real.png?v=2',
+    aspectClass: 'aspect-[668/2000]',
+    capSeamPct: 5.75,
+  },
+};
+
 /**
- * Renders the actual supplied AQUAVIRA bottle PNG (`682x1024`) split into
- * two pixel-aligned layers (blue screw cap at 0..7.52% and sculpted clear
- * bottle body at 7.52%..100%) so the real cap can twist, lift, and separate
- * seamlessly without distorting the bottle artwork.
+ * Renders the actual supplied AQUAVIRA bottle PNG split into two pixel-aligned
+ * layers (blue screw cap and sculpted clear bottle body) so the real cap can
+ * twist, lift, and separate seamlessly without distorting the bottle artwork.
  */
 export const RealBottleStage = forwardRef<HTMLDivElement, RealBottleStageProps>(
   (
     {
-      className = 'w-52 sm:w-64',
+      className = 'w-28 sm:w-36',
       capRef,
       bodyRef,
       isCapOpen = false,
       showReflection = true,
       alt = 'AQUAVIRA bottled water packaging',
+      variant = '1000ml',
     },
     ref
   ) => {
+    const media = BOTTLE_MEDIA[variant] ?? BOTTLE_MEDIA['1000ml'];
+    const capBottomClip = 100 - media.capSeamPct;
+
     return (
       <div ref={ref} className={`relative select-none ${className}`}>
-        <div className="relative w-full aspect-[682/1024]">
-          {/* Bottle Body Layer (below cap seam at 7.52%) */}
+        <div className={`relative w-full ${media.aspectClass}`}>
+          {/* Bottle Body Layer (below cap seam) */}
           <div ref={bodyRef} className="absolute inset-0">
             <img
-              src="/images/aquavira-bottle-real.png"
+              src={media.src}
               alt={alt}
               draggable={false}
               className="w-full h-full object-contain"
-              style={{ clipPath: 'inset(7.52% 0 0 0)' }}
+              style={{ clipPath: `inset(${media.capSeamPct}% 0 0 0)` }}
             />
           </div>
 
-          {/* Bottle Cap Layer (top 0..7.52%) */}
+          {/* Bottle Cap Layer (top cap above seam) */}
           <div
             ref={capRef}
             className={`absolute inset-0 transition-transform duration-500 ease-out ${
               isCapOpen ? '-translate-y-10 translate-x-4 rotate-[22deg]' : ''
             }`}
-            style={{ transformOrigin: '50% 4%' }}
+            style={{ transformOrigin: '50% 3%' }}
           >
             <img
-              src="/images/aquavira-bottle-real.png"
+              src={media.src}
               alt=""
               aria-hidden="true"
               draggable={false}
               className="w-full h-full object-contain"
-              style={{ clipPath: 'inset(0 0 92.48% 0)' }}
+              style={{ clipPath: `inset(0 0 ${capBottomClip}% 0)` }}
             />
           </div>
         </div>

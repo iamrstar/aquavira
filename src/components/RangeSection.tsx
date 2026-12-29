@@ -44,9 +44,9 @@ export const RangeSection: React.FC<RangeSectionProps> = ({ soundEnabled = false
             Three Proportions. One Signature Identity.
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
-            Available in <strong className="text-aquavira-navy">200 ml</strong>,{' '}
+            Available in <strong className="text-aquavira-navy">250 ml</strong>,{' '}
             <strong className="text-aquavira-navy">500 ml</strong>, and{' '}
-            <strong className="text-aquavira-navy">1 L</strong> bottles. Tap any bottle to uncap.
+            <strong className="text-aquavira-navy">1000 ml</strong> bottles. Tap any bottle to uncap.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export const RangeSection: React.FC<RangeSectionProps> = ({ soundEnabled = false
             >
               <div
                 onClick={() => handleCardSelect(selectedSku)}
-                className="relative h-60 flex items-end justify-center pb-3 rounded-2xl bg-gradient-to-b from-white/70 via-aquavira-mist/40 to-aquavira-cyan/10 border border-white/80 overflow-hidden cursor-pointer"
+                className="relative h-72 flex items-end justify-center pb-3 rounded-2xl bg-gradient-to-b from-white/70 via-aquavira-mist/40 to-aquavira-cyan/10 border border-white/80 overflow-hidden cursor-pointer"
               >
                 <span className="absolute top-3 left-3 rounded-full bg-aquavira-navy px-3 py-1 text-[11px] font-extrabold text-white">
                   {selectedSku.volume}
@@ -112,9 +112,10 @@ export const RangeSection: React.FC<RangeSectionProps> = ({ soundEnabled = false
                   }}
                 >
                   <RealBottleStage
+                    variant={selectedSku.id}
                     isCapOpen={isMobileOpen}
                     alt={`AQUAVIRA ${selectedSku.volume} bottle`}
-                    className="w-36"
+                    className="w-20"
                   />
                 </div>
               </div>
@@ -179,7 +180,7 @@ export const RangeSection: React.FC<RangeSectionProps> = ({ soundEnabled = false
                     : 'bg-white/50 border-white/80 hover:border-aquavira-cyan/60 hover:bg-white/70 hover:-translate-y-1.5 shadow-sm'
                 }`}
               >
-                <div className="relative h-64 lg:h-80 flex items-end justify-center pb-3 rounded-2xl bg-gradient-to-b from-white/55 via-aquavira-mist/35 to-aquavira-cyan/10 border border-white/70 overflow-hidden">
+                <div className="relative h-72 lg:h-[22rem] flex items-end justify-center pb-3 rounded-2xl bg-gradient-to-b from-white/55 via-aquavira-mist/35 to-aquavira-cyan/10 border border-white/70 overflow-hidden">
                   <span className="absolute top-3.5 left-3.5 rounded-full bg-aquavira-navy px-3 py-1 text-[11px] font-extrabold tracking-wide text-white">
                     {sku.volume}
                   </span>
@@ -192,9 +193,10 @@ export const RangeSection: React.FC<RangeSectionProps> = ({ soundEnabled = false
                     style={{ transform: `scale(${sku.heightScale})`, transformOrigin: 'bottom center' }}
                   >
                     <RealBottleStage
+                      variant={sku.id}
                       isCapOpen={isOpen}
                       alt={`AQUAVIRA ${sku.volume} bottle`}
-                      className="w-36 lg:w-44"
+                      className="w-20 lg:w-24"
                     />
                   </div>
                 </div>

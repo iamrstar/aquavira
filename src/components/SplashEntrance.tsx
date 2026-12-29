@@ -376,7 +376,7 @@ export const SplashEntrance: React.FC<SplashEntranceProps> = ({
             capRef={capRef}
             bodyRef={bodyRef}
             alt="AQUAVIRA Water Bottle"
-            className="w-40 sm:w-48 md:w-56 mx-auto"
+            className="w-24 sm:w-28 md:w-36 mx-auto"
           />
         </button>
 

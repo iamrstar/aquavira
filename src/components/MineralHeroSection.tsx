@@ -14,7 +14,7 @@ const HEADLINE_TEXT = 'Engineered with Minerals. Built for Every Sip.';
 const SUB_PHRASES = [
   'Packaged drinking water enriched with balanced minerals for crisp, smooth refreshment.',
   'Ozonised, hygienically packed, and crafted by Shree Balaji Beverage Industries (SBS).',
-  'Designed in Dhanbad, Jharkhand in 200 ml, 500 ml, and 1 L bottles.',
+  'Designed in Dhanbad, Jharkhand in 250 ml, 500 ml, and 1000 ml bottles.',
 ];
 
 /**
@@ -175,7 +175,7 @@ export const MineralHeroSection: React.FC<MineralHeroSectionProps> = ({
                 <div className="animate-float-slow">
                   <RealBottleStage
                     alt="AQUAVIRA bottle engineered with minerals"
-                    className="w-36 sm:w-48 md:w-48 lg:w-60"
+                    className="w-24 sm:w-28 md:w-28 lg:w-36"
                   />
                 </div>
               </div>
@@ -241,7 +241,7 @@ export const MineralHeroSection: React.FC<MineralHeroSectionProps> = ({
                   <span>3 Formats</span>
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Crafted in 200 ml, 500 ml, and 1 L bottles.
+                  Crafted in 250 ml, 500 ml, and 1000 ml bottles.
                 </p>
               </div>
             </div>

@@ -178,7 +178,7 @@ export const WaterExperienceSection: React.FC = () => {
             },
             {
               title: 'Balance',
-              body: 'Refined proportions tailored for moments large and small—from 200 ml convenience to 1 L dining.',
+              body: 'Refined proportions tailored for moments large and small—from 250 ml convenience to 1000 ml dining.',
             },
             {
               title: 'Presence',

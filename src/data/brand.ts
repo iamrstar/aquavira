@@ -1,5 +1,5 @@
 export interface BottleSKU {
-  id: '200ml' | '500ml' | '1l';
+  id: '250ml' | '500ml' | '1000ml';
   volume: string;
   label: string;
   headline: string;
@@ -34,14 +34,14 @@ export const BRAND = {
 
 export const BOTTLE_SKUS: BottleSKU[] = [
   {
-    id: '200ml',
-    volume: '200 ml',
+    id: '250ml',
+    volume: '250 ml',
     label: 'Compact Format',
     headline: 'Designed for Events & Hospitality',
     summary:
       'A sleek, single-serve silhouette proportioned for conferences, celebrations, travel counters, and curated guest experiences.',
     occasions: ['Events & Weddings', 'Corporate Meetings', 'Hospitality', 'Transit'],
-    heightScale: 0.72,
+    heightScale: 0.74,
   },
   {
     id: '500ml',
@@ -54,8 +54,8 @@ export const BOTTLE_SKUS: BottleSKU[] = [
     heightScale: 0.86,
   },
   {
-    id: '1l',
-    volume: '1 L',
+    id: '1000ml',
+    volume: '1000 ml',
     label: 'Signature Format',
     headline: 'The Flagship Table & Home Bottle',
     summary:
