@@ -156,7 +156,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
         {/* Layer 3: Editorial Headline + Center Stage + Bottom Action & Backdrop Selector */}
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col items-center justify-between text-center">
           {/* Top Minimal Slogan */}
-          <div ref={copyRef} className="space-y-1 sm:space-y-2 pt-0.5 sm:pt-2 max-w-3xl mx-auto">
+          <div
+            ref={copyRef}
+            className={`space-y-1 sm:space-y-2 max-w-3xl mx-auto ${
+              activeScene.showFloatingBottle
+                ? 'pt-0.5 sm:pt-2'
+                : 'pt-0.5 sm:pt-2 md:pt-8 lg:pt-[clamp(2rem,5.5svh,4rem)]'
+            }`}
+          >
             <h1 className="font-editorial text-[1.75rem] sm:text-3xl md:text-[2.6rem] lg:text-[3.1rem] font-semibold tracking-[0.04em] sm:tracking-[0.08em] uppercase text-aquavira-deep leading-[1.06] drop-shadow-[0_2px_18px_rgba(255,255,255,0.92)]">
               Pure Refreshment.{' '}
               <span className="text-aquavira-navy block sm:inline">Elevated.</span>
@@ -210,16 +217,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onReplayIntro }) => {
               })}
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+            <div className="hidden sm:flex sm:flex-wrap items-center justify-center gap-3.5">
               <a
                 href="#collection"
-                className="inline-flex items-center justify-center rounded-full bg-aquavira-navy px-4 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-bold tracking-wide text-white shadow-lg shadow-black/35 hover:bg-aquavira-royal transition"
+                className="inline-flex items-center justify-center rounded-full bg-aquavira-navy px-7 py-3 text-sm font-bold tracking-wide text-white shadow-lg shadow-black/35 hover:bg-aquavira-royal transition"
               >
                 Explore Collection
               </a>
               <a
                 href="#discover"
-                className="inline-flex items-center justify-center rounded-full border border-white bg-white/95 px-4 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-bold tracking-wide text-aquavira-navy shadow-lg hover:bg-white transition"
+                className="inline-flex items-center justify-center rounded-full border border-white bg-white/95 px-6 py-3 text-sm font-bold tracking-wide text-aquavira-navy shadow-lg hover:bg-white transition"
               >
                 Discover AQUAVIRA
               </a>

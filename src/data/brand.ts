@@ -18,12 +18,12 @@ export const BRAND = {
   phoneDisplay: '+91-87571 03933',
   whatsappDigits: '918757103933',
   email: 'shreebalajibeverage3933@gmail.com',
-  address: 'GOVONDPUR BLOCK, DHANBAD, JHARKHAND, PIN - 829109',
+  address: 'GOVINDPUR BLOCK, DHANBAD, JHARKHAND, PIN - 829109',
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Govindpur+Block+Dhanbad+Jharkhand',
   fssaiRegNo: '11126016000130',
-  // Optional Formspree / Web3Forms endpoint for silent background email delivery
-  formEndpoint: '',
+  // Direct email endpoint delivering form enquiries to shreebalajibeverage3933@gmail.com
+  formEndpoint: 'https://formsubmit.co/ajax/shreebalajibeverage3933@gmail.com',
   instagramHandle: '@aquavira.official',
   socialLinks: {
     instagram: '#contact',

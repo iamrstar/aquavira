@@ -66,15 +66,32 @@ export const EnquiryAndContactSection: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEmailSentViaApi(false);
+
     if (BRAND.formEndpoint) {
       setSubmitting(true);
       try {
+        const visitorEmail = formData.email.trim();
+        const subject = `AQUAVIRA ${formData.enquiryType} — ${formData.businessName || formData.name || 'New Enquiry'}`;
+        const payload = {
+          _subject: subject,
+          _template: 'table',
+          ...(visitorEmail ? { email: visitorEmail, _replyto: visitorEmail } : {}),
+          name: formData.name,
+          businessName: formData.businessName || 'Not provided',
+          phone: formData.phone,
+          customerEmail: visitorEmail || 'Not provided',
+          enquiryType: formData.enquiryType,
+          message: formData.message,
+        };
         const res = await fetch(BRAND.formEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
-        if (res.ok) setEmailSentViaApi(true);
+        const data = await res.json().catch(() => null);
+        const delivered = res.ok && data?.success !== 'false' && data?.success !== false;
+        setEmailSentViaApi(delivered);
       } catch {
         setEmailSentViaApi(false);
       } finally {
@@ -315,8 +332,8 @@ export const EnquiryAndContactSection: React.FC = () => {
                 <p className="max-w-md text-sm sm:text-base text-slate-600">
                   Thank you, <strong>{formData.name || 'Partner'}</strong>.{' '}
                   {emailSentViaApi
-                    ? 'Your enquiry has been delivered to our team.'
-                    : `Your ${formData.enquiryType} summary is ready—send directly via WhatsApp or Email.`}
+                    ? `Your ${formData.enquiryType} has been emailed directly to ${BRAND.email}.`
+                    : `Click "Send via Email" or "Send on WhatsApp" below to deliver your ${formData.enquiryType} to ${BRAND.email}.`}
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <a
@@ -457,24 +474,30 @@ export const EnquiryAndContactSection: React.FC = () => {
                   />
                 </div>
 
-                <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-aquavira-navy px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-aquavira-navy/20 hover:bg-aquavira-royal transition disabled:opacity-60"
-                  >
-                    <Send className="w-4 h-4 text-aquavira-ice" />
-                    {submitting ? 'Sending...' : 'Submit Enquiry'}
-                  </button>
-                  <a
-                    href={buildWhatsAppEnquiryUrl(composeWhatsAppText())}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-aquavira-navy/20 px-6 py-3.5 text-sm font-bold text-aquavira-navy hover:bg-aquavira-mist transition"
-                  >
-                    <MessageCircle className="w-4 h-4 text-aquavira-cyan" />
-                    WhatsApp Enquiry
-                  </a>
+                <div className="pt-2 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-aquavira-navy px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-aquavira-navy/20 hover:bg-aquavira-royal transition disabled:opacity-60"
+                    >
+                      <Send className="w-4 h-4 text-aquavira-ice" />
+                      {submitting ? 'Sending to Email...' : 'Submit Enquiry'}
+                    </button>
+                    <a
+                      href={buildWhatsAppEnquiryUrl(composeWhatsAppText())}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-aquavira-navy/20 px-6 py-3.5 text-sm font-bold text-aquavira-navy hover:bg-aquavira-mist transition"
+                    >
+                      <MessageCircle className="w-4 h-4 text-aquavira-cyan" />
+                      WhatsApp Enquiry
+                    </a>
+                  </div>
+                  <p className="text-[11px] text-slate-500 text-center sm:text-left">
+                    Enquiries are sent directly to{' '}
+                    <span className="font-semibold text-aquavira-navy">{BRAND.email}</span>.
+                  </p>
                 </div>
               </form>
             )}
